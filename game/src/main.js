@@ -110,7 +110,7 @@ function runGame() {
       const muted = audio.toggleMute();
       announce(muted ? 'Sound off.' : 'Sound on.');
     }
-    // Kilau is stashed for the next world step; every other action is handled here,
+    // FLASH is stashed for the next world step; every other action is handled here,
     // so a press is never taken twice or swallowed by the fixed-step loop.
     if (actions & ACTION_KILAU) kilauQueued = true;
     if (actions & ACTION_RESTART && screen !== SCREEN_TITLE) {

@@ -1,5 +1,5 @@
 // Sound, minimal by design: short WebAudio beeps, synthesised, no audio files.
-// The judge never hears them; a human player gets feedback for coins, hits, Kilau
+// The judge never hears them; a human player gets feedback for coins, hits, FLASH
 // and waves. M toggles mute; the mute state is drawn in the HUD.
 
 export function createAudio() {

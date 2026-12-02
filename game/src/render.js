@@ -178,11 +178,14 @@ export function createRenderer(canvas) {
     context.closePath();
     context.fill();
     context.fillStyle = '#D9B62A';
-    context.beginPath();
-    context.arc(72, 688, 10, 0, TAU);
-    context.arc(120, 700, 7, 0, TAU);
-    context.arc(1210, 692, 9, 0, TAU);
-    context.fill();
+    // One path per dot: three arcs in a single path would be joined by straight
+    // lines and filled as one bridge — that drew a gold band across the whole
+    // bottom of the frame (y ~690) behind the mute text (kritik-L3 P1-2).
+    for (const [dotX, dotY, dotR] of [[72, 688, 10], [120, 700, 7], [1210, 692, 9]]) {
+      context.beginPath();
+      context.arc(dotX, dotY, dotR, 0, TAU);
+      context.fill();
+    }
 
     // Wooden dock planks on the left and right edges.
     context.fillStyle = '#5A3D24';
@@ -402,7 +405,7 @@ export function createRenderer(canvas) {
     context.fill();
     context.restore();
 
-    // Kilau ring while the flash is live.
+    // FLASH ring while the flash is live.
     if (player.kilauActive > 0) {
       const pulse = 1 - player.kilauActive / KILAU.activeSeconds;
       context.strokeStyle = `rgba(25, 211, 218, ${0.9 - pulse * 0.5})`;
@@ -675,49 +678,52 @@ export function createRenderer(canvas) {
   function drawHud(state, muted) {
     // Top-left: lives.
     panel(14, 14, 250, 56);
-    text('NYAWA', 30, 38, 15, PALETTE.muted, 'left', false);
+    text('LIVES', 30, 38, 15, PALETTE.muted, 'left', false);
     for (let life = 0; life < LIVES; life += 1) {
       drawLivesIcon(130 + life * 40, 42, 26, life < state.lives);
     }
 
     // Top-centre: score on the first row, the beam countdown on the second.
     panel(440, 14, 400, 94);
-    text('SKOR', 468, 50, 18, PALETTE.gold, 'left', false);
+    text('SCORE', 468, 50, 18, PALETTE.gold, 'left', false);
     text(formatScore(state.score), 812, 52, 40, PALETTE.cream, 'right', true);
     context.fillStyle = PALETTE.cyan;
     context.beginPath();
     context.arc(474, 84, 6, 0, TAU);
     context.fill();
-    text(`SOROT ${Math.ceil(state.beam.countdown)} dtk`, 488, 90, 16, PALETTE.cream, 'left', false);
-    text('BEAM = AMAN', 812, 90, 14, PALETTE.muted, 'right', false);
+    text(`BEAM ${Math.ceil(state.beam.countdown)}s`, 488, 90, 16, PALETTE.cream, 'left', false);
+    text('BEAM = SAFE', 812, 90, 14, PALETTE.muted, 'right', false);
 
     // Top-right: wave, coins, target + progress.
     panel(986, 14, 280, 94);
     text(`WAVE ${state.wave}/${7}`, 1002, 42, 24, PALETTE.cyan, 'left', true);
-    text(`KOIN ${state.coinsCollected}`, 1250, 42, 24, PALETTE.gold, 'right', true);
-    text(`TARGET ${state.coinsTarget} KOIN`, 1002, 70, 15, PALETTE.muted, 'left', false);
+    text(`COINS ${state.coinsCollected}`, 1250, 42, 24, PALETTE.gold, 'right', true);
+    text(`TARGET ${state.coinsTarget} COINS`, 1002, 70, 15, PALETTE.muted, 'left', false);
     bar(1002, 82, 248, 10, state.coinsCollected / state.coinsTarget, PALETTE.gold, 'rgba(159, 184, 204, 0.3)');
 
     // Bottom-left: orbit speed + lighthouse HP.
     panel(14, 600, 300, 106);
     text(`ORBIT ${state.orbitSpeed.toFixed(1)}×`, 30, 632, 24, PALETTE.cyan, 'left', true);
-    text(`HP MERCUSUAR ${Math.round(state.towerHp)}%`, 30, 664, 15, PALETTE.muted, 'left', false);
+    text(`LIGHTHOUSE HP ${Math.round(state.towerHp)}%`, 30, 664, 15, PALETTE.muted, 'left', false);
     bar(30, 676, 268, 10, state.towerHp / 100, state.towerHp > 50 ? PALETTE.gold : PALETTE.coral, 'rgba(159, 184, 204, 0.3)');
 
-    // Bottom-right: Kilau cooldown on its own line, combo on the next — never sharing a row.
+    // Bottom-right: FLASH cooldown on its own line, combo on the next — never sharing a row.
     panel(966, 600, 300, 106);
     const kilauReady = state.player.kilauCooldown <= 0;
-    const kilauLabel = kilauReady ? 'KILAU — SIAP (SPACE)' : `KILAU ${Math.ceil(state.player.kilauCooldown)} dtk`;
+    const kilauLabel = kilauReady ? 'FLASH — READY (SPACE)' : `FLASH ${Math.ceil(state.player.kilauCooldown)}s`;
     const pulse = kilauReady ? 0.75 + Math.sin(state.elapsed * 6) * 0.25 : 1;
     context.globalAlpha = pulse;
     text(kilauLabel, 982, 632, 19, kilauReady ? PALETTE.cyan : PALETTE.muted, 'left', true);
     context.globalAlpha = 1;
     bar(982, 642, 268, 10, 1 - state.player.kilauCooldown / KILAU.cooldownSeconds, PALETTE.cyan, 'rgba(159, 184, 204, 0.3)');
-    text(`KOMBO ×${Math.max(1, state.combo)}`, 982, 680, 20, PALETTE.gold, 'left', true);
+    text(`COMBO ×${Math.max(1, state.combo)}`, 982, 680, 20, PALETTE.gold, 'left', true);
     bar(982, 690, 268, 10, state.combo / COIN.maxCombo, PALETTE.gold, 'rgba(159, 184, 204, 0.3)');
 
     // Mute state, bottom-centre, on open dark sea between the two bottom panels.
-    text(muted ? 'SUARA: MATI (M)' : 'SUARA: HIDUP (M)', 640, 700, 14, PALETTE.muted, 'center', false);
+    // Cream, not muted grey: the old muted text sat on the gold band the sand dots
+    // drew across this strip (kritik-L3 P1-2); the band is fixed above, and the
+    // brighter text reads on the dark sea even if anything crosses behind it.
+    text(muted ? 'SOUND: OFF (M)' : 'SOUND: ON (M)', 640, 700, 14, PALETTE.cream, 'center', false);
 
     // Death feedback: the reason for the last hit, shown two seconds under the score.
     if (state.deathReason && state.elapsed - state.lastHitAt < 2 && state.lives > 0) {
@@ -736,14 +742,14 @@ export function createRenderer(canvas) {
     context.lineWidth = 2;
     context.stroke();
     displayTitle('MERCUSUAR KOIN', 640, 156, 58);
-    text('7 WAVE ORBIT  •  SOROT BEKU  •  3 NYAWA', 640, 196, 18, PALETTE.gold, 'center', true);
+    text('7 WAVE ORBIT  •  FREEZING BEAM  •  3 LIVES', 640, 196, 18, PALETTE.gold, 'center', true);
   }
 
   function drawTitleFooter(state) {
-    text('← → ORBIT   •   ↑ ↓ JARAK   •   SPACE KILAU   •   R ULANG   •   M SUARA', 640, 596, 17, PALETTE.cream, 'center', false);
+    text('← → ORBIT   •   ↑ ↓ RANGE   •   SPACE FLASH   •   R RESTART   •   M SOUND', 640, 596, 17, PALETTE.cream, 'center', false);
     // Blink from the world's clock, so a staged frame is the same every run.
     const blink = Math.floor(state.elapsed * 2) % 2 === 0;
-    if (blink) text('TEKAN SPACE ATAU KLIK UNTUK MULAI', 640, 628, 20, PALETTE.gold, 'center', true);
+    if (blink) text('PRESS SPACE OR CLICK TO START', 640, 628, 20, PALETTE.gold, 'center', true);
   }
 
   function drawPanel(title, lines, prompt, accent) {
@@ -780,15 +786,15 @@ export function createRenderer(canvas) {
     }
     drawHud(state, muted);
     if (screen === SCREEN_PAUSED) {
-      drawPanel('JEDA', ['Kapal hantu menunggu. Sorot tetap berputar.'], 'Tekan P untuk lanjut', PALETTE.cyan);
+      drawPanel('PAUSED', ['The ghost ships wait. The beam keeps turning.'], 'Press P to continue', PALETTE.cyan);
     } else if (screen === SCREEN_OVER) {
       const lines = [
-        `SKOR AKHIR  ${formatScore(state.score)}`,
-        `WAVE ${state.wave}/7   •   KOIN ${state.coinsCollected}   •   KOMBO TERBAIK ×${Math.max(1, state.bestCombo)}`,
-        `SKOR TERBAIK  ${formatScore(Math.max(best, state.score))}`,
+        `FINAL SCORE  ${formatScore(state.score)}`,
+        `WAVE ${state.wave}/7   •   COINS ${state.coinsCollected}   •   BEST COMBO ×${Math.max(1, state.bestCombo)}`,
+        `BEST SCORE  ${formatScore(Math.max(best, state.score))}`,
       ];
       if (state.deathReason) lines.push(state.deathReason);
-      drawPanel('GAME OVER', lines, 'TEKAN R UNTUK MAIN LAGI', PALETTE.coral);
+      drawPanel('GAME OVER', lines, 'PRESS R TO PLAY AGAIN', PALETTE.coral);
       // The cause of death, pointed at: an arrow from the panel to the ghost ship.
       const killer = state.ghosts.find((g) => g.active);
       if (killer && state.deathReason) {

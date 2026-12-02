@@ -28,7 +28,7 @@ export const PLAYER = {
 export const LIVES = 3;
 export const WAVES = 7;
 
-/** Kilau, the player's flash (D3-7): a cyan ring that freezes threats and pulls coins. */
+/** FLASH (internal code name KILAU), the player's flash (D3-7): a cyan ring that freezes threats and pulls coins. */
 export const KILAU = {
   radius: 120,
   activeSeconds: 1.2,
@@ -37,7 +37,7 @@ export const KILAU = {
   rechargeInBeam: 2,
 };
 
-/** The beam (D3-2): a rotating cone of light; threats it touches freeze, and Kilau recharges faster inside it. */
+/** The beam (D3-2): a rotating cone of light; threats it touches freeze, and FLASH recharges faster inside it. */
 export const BEAM = {
   halfAngle: 0.26,
   length: 330,
@@ -101,9 +101,10 @@ export const PALETTE = {
   muted: '#9FB8CC',
 };
 
-/** Local OFL faces, loaded from game/fonts/ — no system font is ever used for a title or the HUD. */
-export const FONT_DISPLAY = '"Noto Sans Display", "Noto Sans", sans-serif';
-export const FONT_TEXT = '"Noto Sans", sans-serif';
+/** Local OFL faces, loaded from game/fonts/ — no system font is ever used for a title or the HUD.
+    The stacks list only the loaded faces (kritik-L3 S2): no generic system-font fallback. */
+export const FONT_DISPLAY = '"Noto Sans Display", "Noto Sans"';
+export const FONT_TEXT = '"Noto Sans"';
 
 /** Fixed seeds, one per staged shot, so a shot renders the same frame every run. */
 export const SHOT_SEEDS = { cover: 20261201, keputusan: 20261202, eskalasi: 20261203, gameover: 20261204 };

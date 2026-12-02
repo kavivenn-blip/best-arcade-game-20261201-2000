@@ -1,6 +1,6 @@
 // The game's rules and state, with no drawing and no browser in it: the player's boat
 // orbiting the lighthouse, the rotating beam, the coin rings, the ghost ships that hoard
-// cannonballs, the drifting jellyfish, waves, score, lives, combo and Kilau. step() advances
+// cannonballs, the drifting jellyfish, waves, score, lives, combo and FLASH. step() advances
 // one fixed step and returns what happened as bit flags, so the caller can react without the
 // world knowing about screens or sound. Nothing here allocates after createWorld returns.
 import {
@@ -18,10 +18,10 @@ export const EVENT_OVER = 4;
 export const EVENT_WAVE = 8;
 export const EVENT_KILAU = 16;
 
-export const DEATH_GHOST = 'DITABRAK KAPAL HANTU';
-export const DEATH_SHELL = 'MERIAM KENA';
-export const DEATH_JELLY = 'TERSENGAT UBUR-UBUR';
-export const DEATH_TOWER = 'MERCUSUAR RUNTUH';
+export const DEATH_GHOST = 'RAMMED BY A GHOST SHIP';
+export const DEATH_SHELL = 'HIT BY A CANNONBALL';
+export const DEATH_JELLY = 'STUNG BY A JELLYFISH';
+export const DEATH_TOWER = 'LIGHTHOUSE COLLAPSED';
 
 const TAU = Math.PI * 2;
 
@@ -384,7 +384,7 @@ export function createWorld(random) {
   reset();
   return {
     state, reset, step, inBeam,
-    /** The player's Kilau cooldown as 0..1 (1 = ready). */
+    /** The player's FLASH cooldown as 0..1 (1 = ready). */
     kilauReady() { return player.kilauCooldown <= 0 ? 1 : 1 - player.kilauCooldown / KILAU.cooldownSeconds; },
   };
 }

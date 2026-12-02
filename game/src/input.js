@@ -1,7 +1,7 @@
 // Keyboard and pointer input. Held keys steer the orbit (left/right around the ring,
-// up/down in/out); one-shot presses (Kilau flash, start, restart, pause, mute) are queued
+// up/down in/out); one-shot presses (FLASH, start, restart, pause, mute) are queued
 // as bit flags and taken once by the loop, so a press between two frames is never lost
-// and never counted twice. A click on the canvas fires Kilau while playing, and confirms
+// and never counted twice. A click on the canvas fires FLASH while playing, and confirms
 // on the title and game-over screens.
 
 export const ACTION_CONFIRM = 1;
