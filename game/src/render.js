@@ -760,11 +760,13 @@ export function createRenderer(canvas) {
     text('7 WAVE ORBIT  •  FREEZING BEAM  •  3 LIVES', 640, 196, 18, PALETTE.gold, 'center', true);
   }
 
-  function drawTitleFooter(state) {
+  function drawTitleFooter(state, showPress = true) {
     text('← → ORBIT   •   ↑ ↓ RANGE   •   SPACE FLASH   •   R RESTART   •   M SOUND', 640, 596, 17, PALETTE.cream, 'center', false);
     // Blink from the world's clock, so a staged frame is the same every run.
+    // The staged cover suppresses this line (showPress false): a cover that says
+    // "PRESS SPACE TO START" over a mid-game HUD shows an impossible state.
     const blink = Math.floor(state.elapsed * 2) % 2 === 0;
-    if (blink) text('PRESS SPACE OR CLICK TO START', 640, 628, 20, PALETTE.gold, 'center', true);
+    if (showPress && blink) text('PRESS SPACE OR CLICK TO START', 640, 628, 20, PALETTE.gold, 'center', true);
   }
 
   function drawPanel(title, lines, prompt, accent) {
@@ -786,8 +788,11 @@ export function createRenderer(canvas) {
     text(prompt, FIELD.width / 2, y + height - 34, 22, PALETTE.gold, 'center', true);
   }
 
-  /** Paint one frame: the field, then the HUD or a panel for the screen the game is on. */
-  function draw(state, screen, best, muted) {
+  /** Paint one frame: the field, then the HUD or a panel for the screen the game is on.
+      plainCover (only from ?shot=cover) paints pure gameplay: the HUD and the control
+      footer, but no title plate and no "PRESS SPACE" line — a titled cover over a
+      mid-game HUD is a state that never happens in play (cek-independen loop-back 2). */
+  function draw(state, screen, best, muted, plainCover = false) {
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.fillStyle = PALETTE.navyDeep;
     context.fillRect(0, 0, canvas.width, canvas.height);
@@ -795,8 +800,8 @@ export function createRenderer(canvas) {
     drawField(state);
     if (screen === SCREEN_TITLE) {
       drawHud(state, muted, screen);
-      drawTitlePlate();
-      drawTitleFooter(state);
+      if (!plainCover) drawTitlePlate();
+      drawTitleFooter(state, !plainCover);
       return;
     }
     drawHud(state, muted, screen);

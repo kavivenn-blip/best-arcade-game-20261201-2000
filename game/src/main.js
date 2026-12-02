@@ -64,7 +64,7 @@ async function runShot(name) {
   await waitForFonts();
   let painted = 0;
   function paint() {
-    renderer.draw(world.state, scene.screen, scene.best, audio.isMuted());
+    renderer.draw(world.state, scene.screen, scene.best, audio.isMuted(), scene.cover === true);
     painted += 1;
     if (painted < 2) requestAnimationFrame(paint);
     else window.__shotReady = true;

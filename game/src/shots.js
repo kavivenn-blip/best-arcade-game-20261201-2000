@@ -35,7 +35,9 @@ let guardFooter = false;
 function placeCoin(world, theta, radius) {
   const x = ARENA.x + Math.cos(theta) * radius;
   const y = ARENA.y + Math.sin(theta) * radius;
-  // Keep coins out of the title plate's rectangle (cover only): x 250..1030, y < 218.
+  // Keep coins out of the old title plate's rectangle (cover only): x 250..1030, y < 218.
+  // The plate is no longer drawn on the cover (loop-back 2), but the guard stays so
+  // the staged coin layout — and the D2a/D2b counts built on it — do not move.
   if (x > 250 && x < 1030 && y < 218) return;
   // Keep coins out of the footer band too, in every shot.
   if (inFooterBand(x, y)) return;
@@ -145,7 +147,10 @@ function stageCover(world) {
   placeJelly(world, 0.7, 220, 2);
   placeJelly(world, -1.1, 190, 0);
   setNumbers(world, 'cover', { kilauCooldown: 0, elapsed: 40, darkness: 0.12 });
-  return { screen: SCREEN_TITLE, best: 0 };
+  // Pure-gameplay cover (cek-independen loop-back 2): the renderer skips the title
+  // plate and the "PRESS SPACE" line for this scene only — the live title screen
+  // is untouched, and every staged number/object stays exactly as listed.
+  return { screen: SCREEN_TITLE, best: 0, cover: true };
 }
 
 function stageKeputusan(world) {
@@ -206,7 +211,9 @@ function stageGameOver(world) {
 
 /**
  * Set `world` to the named scene (cover, keputusan, eskalasi or gameover; any other name
- * is cover) and return the screen to draw over it and the best score to show.
+ * is cover) and return the screen to draw over it and the best score to show. The cover
+ * additionally returns `cover: true`, which tells the renderer to skip the title plate
+ * and the "PRESS SPACE" line for that scene only.
  */
 export function stageShot(name, world) {
   world.reset();
