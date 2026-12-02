@@ -57,8 +57,12 @@ function placeCoinRing(world, radii, perRing) {
 function placeGhost(world, theta, radius, shells, frozen, firing) {
   const x = ARENA.x + Math.cos(theta) * radius;
   const y = ARENA.y + Math.sin(theta) * radius;
-  // On the cover, keep ghost ships (hull + sail) out of the footer band.
-  if (guardFooter && inFooterBand(x, y)) return;
+  // On the cover, keep ghost ships (hull + sail + mast, ~48 px past the centre)
+  // out of the footer band: the old centre-only guard let the theta 2.4 ship's
+  // hull corner reach y ~603, crowding the "ORBIT" glyphs from above (the text
+  // is drawn last so no glyph was covered, but the sail tip sat on the text's
+  // line box — kritik-L3-ulang S-baru-1, L4).
+  if (guardFooter && x > 250 && x < 1030 && y + 48 > 580) return;
   world.state.ghosts.push({
     kind: 1, active: true, angle: theta, orbitRadius: radius,
     x, y,
@@ -131,7 +135,12 @@ function stageCover(world) {
   // to theta 2.9, radius 268 (x ~380, y ~454, open sea, clear of footer and plate)
   // so the cover keeps its four ghost ships.
   placeGhost(world, 2.9, 268, 2, 0, false);
-  placeGhost(world, 2.4, 262, 0, 0, false);
+  // The third ghost used to sit at theta 2.4, radius 262 (centre x ~447, y ~567):
+  // its hull corner reached y ~603, into the footer text's line box above "ORBIT"
+  // (kritik-L3-ulang S-baru-1). It moves to theta 2.55, radius 250 (x ~432,
+  // y ~529; sprite bottom ~577, clear of the band) — same open-sea side, still
+  // four ghost ships.
+  placeGhost(world, 2.55, 250, 0, 0, false);
   placeGhost(world, -2.7, 270, 1, 0, false);
   placeJelly(world, 0.7, 220, 2);
   placeJelly(world, -1.1, 190, 0);

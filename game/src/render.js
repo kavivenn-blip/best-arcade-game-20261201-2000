@@ -136,19 +136,20 @@ export function createRenderer(canvas) {
     context.fillStyle = sky;
     context.fillRect(0, 0, FIELD.width, 150);
 
-    // Low dusk sun, half-sunk on the horizon at the right — yellow family (45–70°).
-    const sun = context.createRadialGradient(1120, 118, 6, 1120, 118, 90);
+    // Low dusk sun in the gap between the centre and right HUD panels (x 840–986),
+    // so no panel cuts it into a stray gold bar: the old sun at (1120, 118) sat
+    // behind the top-right panel and only a flat gold sliver showed below it
+    // (kritik-L4 playtest Q4-1, visible in all four shots + live play).
+    const sun = context.createRadialGradient(913, 82, 6, 913, 82, 90);
     sun.addColorStop(0, 'rgba(255, 225, 77, 0.95)');
     sun.addColorStop(0.5, 'rgba(255, 122, 69, 0.55)');
     sun.addColorStop(1, 'rgba(255, 122, 69, 0)');
     context.fillStyle = sun;
-    context.fillRect(1000, 0, 240, 220);
+    context.fillRect(793, 0, 240, 220);
     context.fillStyle = '#FFE14D';
     context.beginPath();
-    context.arc(1120, 118, 30, 0, TAU);
+    context.arc(913, 82, 26, 0, TAU);
     context.fill();
-    context.fillStyle = PALETTE.dusk;
-    context.fillRect(1082, 118, 76, 26);
 
     // Sea.
     const sea = context.createLinearGradient(0, 120, 0, FIELD.height);
@@ -187,7 +188,8 @@ export function createRenderer(canvas) {
       context.fill();
     }
 
-    // Wooden dock planks on the left and right edges.
+    // Wooden dock planks on the left and right edges, with a seam down each plank
+    // so they read as boards, not flat brown slabs (kritik-L3 S3, pass polish L4).
     context.fillStyle = '#5A3D24';
     for (let index = 0; index < 4; index += 1) {
       context.fillRect(0, 300 + index * 34, 74, 22);
@@ -197,6 +199,14 @@ export function createRenderer(canvas) {
     for (let index = 0; index < 4; index += 1) {
       context.fillRect(0, 300 + index * 34, 74, 4);
       context.fillRect(1206, 300 + index * 34, 74, 4);
+    }
+    context.fillStyle = '#3A2812';
+    for (let index = 0; index < 4; index += 1) {
+      const y = 300 + index * 34;
+      context.fillRect(24, y, 2, 22);
+      context.fillRect(48, y, 2, 22);
+      context.fillRect(1230, y, 2, 22);
+      context.fillRect(1254, y, 2, 22);
     }
 
     // Sea texture marks.
@@ -455,29 +465,31 @@ export function createRenderer(canvas) {
     context.fill();
 
     // Mast + sail: a pale ghost-sail held high above the hull, with a visible gap
-    // between sail and hull so the two never merge into one triangle.
-    context.strokeStyle = '#3A140C';
-    context.lineWidth = 4;
+    // between sail and hull so the two never merge into one triangle. The mast is
+    // drawn thick and mid-brown (not near-black) and the sail sits 4 px lower, so
+    // sail and hull still read as one ship at small size (kritik-L3 S4, L4).
+    context.strokeStyle = '#7A4A28';
+    context.lineWidth = 6;
     context.beginPath();
-    context.moveTo(0, -12);
-    context.lineTo(0, -66);
+    context.moveTo(0, -10);
+    context.lineTo(0, -62);
     context.stroke();
     context.fillStyle = 'rgba(244, 241, 232, 0.92)';
     context.beginPath();
-    context.moveTo(0, -64);
-    context.lineTo(17, -28);
-    context.lineTo(-17, -28);
+    context.moveTo(0, -60);
+    context.lineTo(17, -26);
+    context.lineTo(-17, -26);
     context.closePath();
     context.fill();
     context.strokeStyle = PALETTE.coral;
     context.lineWidth = 2;
     context.beginPath();
-    context.moveTo(0, -64);
-    context.lineTo(17, -28);
+    context.moveTo(0, -60);
+    context.lineTo(17, -26);
     context.stroke();
     context.beginPath();
-    context.moveTo(0, -64);
-    context.lineTo(-17, -28);
+    context.moveTo(0, -60);
+    context.lineTo(-17, -26);
     context.stroke();
 
     // Hull: wide coral trapezoid with a navy outline.
@@ -675,7 +687,7 @@ export function createRenderer(canvas) {
     context.restore();
   }
 
-  function drawHud(state, muted) {
+  function drawHud(state, muted, screen) {
     // Top-left: lives.
     panel(14, 14, 250, 56);
     text('LIVES', 30, 38, 15, PALETTE.muted, 'left', false);
@@ -692,7 +704,10 @@ export function createRenderer(canvas) {
     context.arc(474, 84, 6, 0, TAU);
     context.fill();
     text(`BEAM ${Math.ceil(state.beam.countdown)}s`, 488, 90, 16, PALETTE.cream, 'left', false);
-    text('BEAM = SAFE', 812, 90, 14, PALETTE.muted, 'right', false);
+    // "BEAM = SAFE" is the beam's promise while the game runs; on the game-over
+    // screen the game is already lost, so the promise is stale and is not shown
+    // (kritik-L3-ulang S-baru-2, L4). The countdown "BEAM 0s" stays: it is factual.
+    if (screen !== SCREEN_OVER) text('BEAM = SAFE', 812, 90, 14, PALETTE.muted, 'right', false);
 
     // Top-right: wave, coins, target + progress.
     panel(986, 14, 280, 94);
@@ -779,12 +794,12 @@ export function createRenderer(canvas) {
     context.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
     drawField(state);
     if (screen === SCREEN_TITLE) {
-      drawHud(state, muted);
+      drawHud(state, muted, screen);
       drawTitlePlate();
       drawTitleFooter(state);
       return;
     }
-    drawHud(state, muted);
+    drawHud(state, muted, screen);
     if (screen === SCREEN_PAUSED) {
       drawPanel('PAUSED', ['The ghost ships wait. The beam keeps turning.'], 'Press P to continue', PALETTE.cyan);
     } else if (screen === SCREEN_OVER) {

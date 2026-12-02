@@ -117,7 +117,11 @@ function runGame() {
       startGame();
       return;
     }
-    if (actions & ACTION_CONFIRM && (screen === SCREEN_TITLE || screen === SCREEN_OVER)) startGame();
+    // Space starts the game too: the title footer promises "PRESS SPACE OR CLICK
+    // TO START", and a click fires KILAU+CONFIRM while Space alone only fired
+    // KILAU — so Space on the title screen did nothing (kritik-L4 playtest Q-1).
+    // startGame() clears kilauQueued, so no stray FLASH fires on the first frame.
+    if ((actions & (ACTION_CONFIRM | ACTION_KILAU)) && (screen === SCREEN_TITLE || screen === SCREEN_OVER)) startGame();
     else if (actions & ACTION_PAUSE && screen === SCREEN_PLAY) {
       screen = SCREEN_PAUSED;
       announce('Paused.');
